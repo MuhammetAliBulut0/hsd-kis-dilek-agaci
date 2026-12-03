@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dilek Ağacı · Yönetim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: sakin, iş odaklı; festival standında hızlı kullanılacak bir araç.
+IDEA: stant masasındaki kontrol defteri — kod sorgula, notları gözden geçir, dışa aktar.
+PICTURE: en üstte büyük süs kodu kontrol kutusu; altında not listesi.
+COLOUR and TYPE: ağaç sayfasıyla aynı gece laciverti ve altın vurgu; Fredoka başlık + Nunito metin.
+LAYOUT: tek sütun, 760px; kod kontrolü, sayılar, filtreler, liste, yasaklı kelimeler.
+*/
+:root{color-scheme:dark;--bg:#0a1626;--card:#102236;--ink:#f3f7fa;--muted:#a9bccb;--gold:#ffc94d;--line:rgba(255,255,255,.12);--red:#ff8a8a;--green:#7ee0a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h1{font:600 clamp(26px,5vw,36px)/1.1 Fredoka,sans-serif;margin:0 0 4px}
+h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+input[type=text],input[type=email],input[type=password],input[type=search]{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+button{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--gold);color:#1d1400;border-color:transparent}
+button.danger{color:var(--red);border-color:rgba(255,138,138,.35)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 200px}
+.codein{font:600 30px Fredoka,sans-serif!important;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.result{margin-top:12px;border-radius:14px;padding:14px;display:none}
+.result.ok{display:block;background:rgba(126,224,168,.1);border:1px solid rgba(126,224,168,.4)}
+.result.used{display:block;background:rgba(255,201,77,.1);border:1px solid rgba(255,201,77,.45)}
+.result.no{display:block;background:rgba(255,138,138,.1);border:1px solid rgba(255,138,138,.4)}
+.result b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}
+.stat b{font:600 26px Fredoka,sans-serif;display:block}
+.stat span{font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(255,201,77,.14)}
+.list{display:grid;gap:10px}
+.item{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.item.hid{opacity:.6;border-style:dashed}
+.item header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.item header b{font:600 18px Fredoka,sans-serif;color:var(--gold);letter-spacing:.06em}
+.item .dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.5);flex:none}
+.item p{margin:8px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.1);color:var(--ink)}
+.tag.y{background:rgba(255,201,77,.2);color:var(--gold)}.tag.r{background:rgba(255,138,138,.18);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px}
+.chip button{min-height:32px;width:32px;padding:0;border-radius:50%;border:0;background:none;color:var(--muted)}
+.chip i{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+label.inl{display:flex;align-items:center;gap:6px;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:20px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dilek Ağacı · Yönetim</h1>
+  <p class="muted" id="who">Yalnızca yöneticiler içindir.</p>
+
+  <section class="card" id="loginCard">
+    <h2>Giriş</h2>
+    <form id="loginForm" style="display:grid;gap:10px">
+      <input type="email" id="email" placeholder="E-posta" autocomplete="username" required>
+      <input type="password" id="pass" placeholder="Şifre" autocomplete="current-password" required>
+      <button class="primary" type="submit">Giriş yap</button>
+      <p class="note" id="loginMsg">Supabase'de oluşturduğunuz ve admins tablosuna eklediğiniz hesapla giriş yapın.</p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>Süs kodu kontrol</h2>
+      <form id="codeForm" class="row">
+        <input type="text" id="codeIn" class="codein" maxlength="5" placeholder="K7F2Q" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="primary" type="submit">Sorgula</button>
+      </form>
+      <div class="result" id="codeRes" role="status"></div>
+    </section>
+
+    <section class="card">
+      <div class="stats" id="stats"></div>
+      <div class="seg" id="filters" role="group" aria-label="Filtre">
+        <button type="button" data-f="all" aria-pressed="true">Tümü</button>
+        <button type="button" data-f="shown" aria-pressed="false">Ağaçta</button>
+        <button type="button" data-f="hidden" aria-pressed="false">Gizli</button>
+        <button type="button" data-f="used" aria-pressed="false">Kodu kullanılan</button>
+        <button type="button" data-f="dilek" aria-pressed="false">Dilekler</button>
+        <button type="button" data-f="hedef" aria-pressed="false">Hedefler</button>
+        <button type="button" data-f="cap" aria-pressed="false">Kapsüllü</button>
+        <button type="button" data-f="share" aria-pressed="false">Paylaşım onaylı</button>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <input type="search" id="q" placeholder="Notlarda ya da kodlarda ara">
+        <button type="button" id="refresh">Yenile</button>
+        <button type="button" id="csv">CSV indir</button>
+        <button type="button" class="primary" id="mediaCsv">Medya listesi</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Yasaklı kelimeler</h2>
+      <p class="note" style="margin:0 0 12px">Bu kelimeleri içeren notlar veritabanı tarafından reddedilir. "Başlangıç" seçiliyse o harflerle başlayan her kelime yakalanır.</p>
+      <div class="chips" id="words"></div>
+      <form id="wordForm" class="row">
+        <input type="text" id="wordIn" placeholder="Kelime ekle" autocomplete="off">
+        <label class="inl"><input type="checkbox" id="wordPrefix"> Başlangıç</label>
+        <button type="submit">Ekle</button>
+      </form>
+    </section>
+
+    <p style="margin-top:20px"><button type="button" id="logout">Çıkış yap</button></p>
+  </div>
+</div>
+
+<script>
+{
+const C=window.KDA_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KN={ball:'Top',star:'Yıldız',heart:'Kalp',flake:'Kar tanesi',bell:'Çan',cane:'Baston şeker',gift:'Hediye',icicle:'Buz sarkıtı'};
+const FN={gloss:'Parlak',matte:'Mat',glitter:'Simli'};
+const ready=!!(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY);
+const BASE=(C.SUPABASE_URL||'').replace(/\/$/,'');
+let token=null;try{token=sessionStorage.getItem('kda_admin')}catch{}
+let notes=[],words=[],filter='all',armed=null;
+
+async function api(path,opt={}){
+  const r=await fetch(BASE+'/rest/v1/'+path,{...opt,headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
+  if(r.status===401){logout('Oturum süresi doldu, tekrar giriş yapın.');throw new Error('401')}
+  if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()}
+
+function logout(msg){token=null;try{sessionStorage.removeItem('kda_admin')}catch{}$('app').hidden=true;$('loginCard').hidden=false;if(msg)$('loginMsg').textContent=msg}
+$('logout').onclick=()=>logout('Çıkış yapıldı.');
+
+$('loginForm').onsubmit=async e=>{e.preventDefault();
+  if(!ready){$('loginMsg').textContent='Önce config.js içine Supabase adresini ve anahtarını yazın.';return}
+  $('loginMsg').textContent='Giriş yapılıyor…';
+  try{const r=await fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+    const j=await r.json();if(!r.ok||!j.access_token)throw new Error();token=j.access_token;try{sessionStorage.setItem('kda_admin',token)}catch{}start()}
+  catch{$('loginMsg').textContent='E-posta ya da şifre hatalı.'}};
+
+async function start(){$('loginCard').hidden=true;$('app').hidden=false;await Promise.all([loadNotes(),loadWords()]);
+  if(!notes.length&&!words.length)$('who').textContent='Giriş yapıldı ama hiçbir şey görünmüyor: e-postanız admins tablosunda olmayabilir.';else $('who').textContent='Giriş yapıldı.'}
+
+async function loadNotes(){try{notes=await api('notes?select=*&order=created_at.desc&limit=10000');render()}catch(e){if(e.message!=='401')$('list').innerHTML='<p class="empty">Notlar yüklenemedi.</p>'}}
+async function loadWords(){try{words=await api('banned_words?select=*&order=word');renderWords()}catch{}}
+
+function fmt(t){return new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function render(){
+  const total=notes.length,hid=notes.filter(n=>n.hidden).length,used=notes.filter(n=>n.redeemed_at).length;
+  const hed=notes.filter(n=>n.type==='hedef').length,shr=notes.filter(n=>n.share_ok&&!n.hidden).length;
+  $('stats').innerHTML=[[total-hed,'dilek'],[hed,'hedef'],[shr,'paylaşılabilir'],[hid,'gizli']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const q=$('q').value.trim().toLocaleLowerCase('tr');
+  const rows=notes.filter(n=>filter==='all'||(filter==='shown'&&!n.hidden)||(filter==='hidden'&&n.hidden)||(filter==='used'&&n.redeemed_at)||(filter==='dilek'&&n.type!=='hedef')||(filter==='hedef'&&n.type==='hedef')||(filter==='cap'&&n.capsule_at)||(filter==='share'&&n.share_ok))
+    .filter(n=>!q||n.code.toLowerCase().includes(q)||n.note.toLocaleLowerCase('tr').includes(q));
+  $('list').innerHTML=rows.length?rows.map(n=>`<article class="item${n.hidden?' hid':''}" data-id="${esc(n.id)}">
+    <header><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(n.color)?n.color:'#888'}"></span><b>${esc(n.code)}</b>
+      <span>${esc(FN[n.finish]||'')} ${esc((KN[n.kind]||'').toLocaleLowerCase('tr'))} · ${esc(fmt(n.created_at))}</span>
+      <span class="tag">${n.type==='hedef'?'hedef':'dilek'}</span>${n.capsule_at?'<span class="tag">kapsül: '+esc(new Date(n.capsule_at).toLocaleDateString('tr-TR'))+'</span>':''}${n.share_ok?'<span class="tag y">paylaşılabilir</span>':''}${n.updated_at?'<span class="tag">güncellendi</span>':''}${n.hidden?'<span class="tag r">gizli</span>':''}${n.redeemed_at?'<span class="tag y">kod kullanıldı</span>':''}</header>
+    <p>${esc(n.note)}</p>
+    <div class="row"><button type="button" data-a="hide">${n.hidden?'Ağaçta göster':'Gizle'}</button>
+      <button type="button" data-a="redeem">${n.redeemed_at?'Kod kullanımını geri al':'Kod kullanıldı'}</button>
+      ${n.share_ok?'<button type="button" data-a="unshare">Paylaşım onayını kaldır</button>':''}
+      <button type="button" class="danger" data-a="del">${armed===n.id?'Emin misin? Sil':'Sil'}</button></div></article>`).join(''):'<p class="empty">Burada not yok.</p>'}
+
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.item').dataset.id;const n=notes.find(x=>x.id===id);if(!n)return;b.disabled=true;
+  try{if(b.dataset.a==='hide'){const [u]=await api('notes?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({hidden:!n.hidden})});Object.assign(n,u)}
+    else if(b.dataset.a==='redeem'){const [u]=await api('notes?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({redeemed_at:n.redeemed_at?null:new Date().toISOString()})});Object.assign(n,u)}
+    else if(b.dataset.a==='unshare'){const [u]=await api('notes?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({share_ok:false})});Object.assign(n,u)}
+    else if(b.dataset.a==='del'){if(armed!==id){armed=id;render();setTimeout(()=>{if(armed===id){armed=null;render()}},4000);return}
+      await api('notes?id=eq.'+encodeURIComponent(id),{method:'DELETE'});notes=notes.filter(x=>x.id!==id);armed=null}
+    render()}catch(err){b.disabled=false;alertBox('İşlem yapılamadı.')}});
+function alertBox(msg){const r=$('codeRes');r.className='result no';r.innerHTML='<b>'+esc(msg)+'</b>'}
+
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of $('filters').children)x.setAttribute('aria-pressed',x===b);render()});
+$('q').addEventListener('input',render);
+$('refresh').onclick=()=>loadNotes();
+
+$('codeForm').onsubmit=async e=>{e.preventDefault();const code=$('codeIn').value.trim().toUpperCase();const r=$('codeRes');if(code.length!==5){r.className='result no';r.innerHTML='<b>Kod 5 karakter olmalı.</b>';return}
+  await loadNotes();const n=notes.find(x=>x.code===code);
+  if(!n){r.className='result no';r.innerHTML=`<b>${esc(code)} bulunamadı</b><span class="muted">Kodu tekrar kontrol edin.</span>`;return}
+  if(n.redeemed_at){r.className='result used';r.innerHTML=`<b>${esc(code)} daha önce kullanılmış</b><span class="muted">${esc(fmt(n.redeemed_at))} tarihinde işaretlendi.</span>`;return}
+  r.className='result ok';r.innerHTML=`<b>${esc(code)} geçerli</b><p class="note">“${esc(n.note)}”</p><div class="row" style="margin-top:10px"><button type="button" class="primary" id="markUsed">Kullanıldı olarak işaretle</button></div>`;
+  $('markUsed').onclick=async()=>{try{const [u]=await api('notes?id=eq.'+encodeURIComponent(n.id),{method:'PATCH',body:JSON.stringify({redeemed_at:new Date().toISOString()})});Object.assign(n,u);
+    r.className='result used';r.innerHTML=`<b>${esc(code)} kullanıldı olarak işaretlendi</b>`;$('codeIn').value='';render()}catch{alertBox('İşaretlenemedi.')}}};
+
+$('csv').onclick=()=>{const head=['kod','tür','not','süs','yüzey','renk','kapsül','paylaşım_onayı','onay_zamanı','gizli','kod_kullanıldı','tarih'];
+  const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const lines=[head.join(';'),...notes.map(n=>[n.code,n.type==='hedef'?'hedef':'dilek',n.note,KN[n.kind],FN[n.finish],n.color,n.capsule_at?fmt(n.capsule_at):'',n.share_ok?'evet':'hayır',n.share_consent_at?fmt(n.share_consent_at):'',n.hidden?'evet':'hayır',n.redeemed_at?fmt(n.redeemed_at):'',fmt(n.created_at)].map(cell).join(';'))];
+  download(lines,'dilek-agaci-notlar.csv')};
+function download(lines,name){const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+$('mediaCsv').onclick=()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=notes.filter(n=>n.share_ok&&!n.hidden).sort((x,y)=>x.created_at.localeCompare(y.created_at));
+  if(!rows.length){alertBox('Paylaşım onayı veren not henüz yok.');return}
+  const lines=[['sıra','tür','not','tarih','kod'].join(';'),...rows.map((n,i)=>[i+1,n.type==='hedef'?'Hedef':'Dilek',n.note,fmt(n.created_at),n.code].map(cell).join(';'))];
+  download(lines,'medya-listesi-paylasim-onayli.csv')};
+
+function renderWords(){$('words').innerHTML=words.length?words.map(w=>`<span class="chip">${esc(w.word)}${w.whole?'':' <i>başlangıç</i>'}<button type="button" aria-label="${esc(w.word)} kelimesini kaldır" data-w="${esc(w.word)}">×</button></span>`).join(''):'<span class="muted">Liste boş.</span>'}
+$('words').addEventListener('click',async e=>{const b=e.target.closest('button[data-w]');if(!b)return;try{await api('banned_words?word=eq.'+encodeURIComponent(b.dataset.w),{method:'DELETE'});words=words.filter(w=>w.word!==b.dataset.w);renderWords()}catch{}});
+$('wordForm').onsubmit=async e=>{e.preventDefault();const w=$('wordIn').value.trim().toLocaleLowerCase('tr');if(!w)return;
+  try{await api('banned_words',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({word:w,whole:!$('wordPrefix').checked})});$('wordIn').value='';loadWords()}catch{}};
+
+if(!ready){$('loginMsg').textContent='Bu sayfa Supabase bağlandıktan sonra çalışır: config.js içine adres ve anahtarı yazın.'}
+else if(token)start();
+}
+</script>
+</body>
+</html>
