@@ -26,15 +26,24 @@ window.KDA_CONFIG = {
     orgShort: 'HSD',
     place: 'HSD Türkiye',
     ticketTitle: ['YENİ YIL', 'BİLETİ'],
-    privacy: 'Notun anonim olarak saklanır. Sosyal medyada yalnızca aşağıdaki kutuyu işaretlersen paylaşılır.',
+    privacy: 'Notun ağaçta isimsiz görünür. Ad ve üniversite/kulüp bilgilerini yalnızca HSD Türkiye ekibi görür.',
     topperScale: 1.7,                       // tepedeki logo rozetinin büyüklüğü
     designs: ['kure', 'polaroid', 'etiket', 'yildiz'],   // kart tasarımları (bilet yok)
     cardLogo: 'card-logo-white.png',          // kartların altındaki HSD logosu
+    identity: {                               // katılımcı bilgileri (ağaçta görünmez, yalnızca yönetici sayfasında)
+      title: 'Seni tanıyalım',
+      note: 'Bu bilgiler ağaçta görünmez; yalnızca HSD Türkiye ekibi görür.',
+      fields: [
+        { id: 'name',   label: 'Ad Soyad',             required: true,  max: 80,  auto: 'name' },
+        { id: 'org',    label: 'Üniversite / Kulüp',   required: true,  max: 100, auto: 'organization' },
+        { id: 'leader', label: 'Bağlı olduğun kampüs elçisi ya da bölge lideri', required: false, max: 80 }
+      ]
+    },
     music: true,                              // ses tuşu + müzik kutusu Jingle Bells
     toys: true,                               // ağacın etrafında dönen tren ve topaç
     shareConsent: true,                       // not ekranında paylaşım onayı kutusu
-    consentText: 'Notumun HSD Türkiye sosyal medya gönderilerinde adım olmadan paylaşılmasına onay veriyorum. (İsteğe bağlı)',
-    kvkkText: 'Kış Dilek Ağacı\'na yazdığın not; adın, e-postan veya telefon numaran gibi bilgiler istenmeden anonim olarak saklanır.\n\nNotun etkinliğin yürütülmesi amacıyla kullanılır. Paylaşım onayını işaretlersen, notun HSD Türkiye\'nin sosyal medya gönderilerinde isimsiz olarak yer alabilir. İşaretlemezsen notun sosyal medyada paylaşılmaz.\n\nNotlar etkinlik sona erdikten sonra en fazla [SAKLAMA SÜRESİ] saklanır, ardından silinir. Lütfen notuna adın, telefonun gibi kişisel bilgiler yazma.\n\nOnayını geri çekmek ya da notunun silinmesini istemek için süs kodunla birlikte [İLETİŞİM E-POSTASI] adresine yazabilirsin.',
+    consentText: 'Notumun HSD Türkiye sosyal medya gönderilerinde paylaşılmasına onay veriyorum. (İsteğe bağlı)',
+    kvkkText: 'Kış Dilek Ağacı\'na katılırken adın soyadın, üniversiten/kulübün, (isteğe bağlı) bağlı olduğun kampüs elçisi ya da bölge lideri ve yazdığın not kaydedilir.\n\nBu bilgiler katılımcıların HSD Türkiye içinde tanınması ve etkinliğin yürütülmesi amacıyla kullanılır. Ağaçta herkese yalnızca süsün görünür; adın ve notun gösterilmez.\n\nPaylaşım onayını işaretlersen notun HSD Türkiye\'nin sosyal medya gönderilerinde yer alabilir. \'Adım da yazılsın\' kutusunu da işaretlersen adın ve üniversiten/kulübün notunla birlikte yazılabilir; işaretlemezsen notun isimsiz paylaşılır.\n\nBilgilerin yalnızca HSD Türkiye ekibi tarafından görülür, üçüncü kişilerle paylaşılmaz ve etkinlik sona erdikten sonra en fazla [SAKLAMA SÜRESİ] saklanıp silinir.\n\nKVKK\'nın 11. maddesindeki haklarını kullanmak, onayını geri çekmek ya da bilgilerinin silinmesini istemek için süs kodunla birlikte [İLETİŞİM E-POSTASI] adresine yazabilirsin.',
     doneText: 'Notun ağaçta. Yeni yılda belki birine ilham olur.'
   }
 };

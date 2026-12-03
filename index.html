@@ -69,6 +69,9 @@ label.custom b{font:700 18px Nunito;color:#fff;text-shadow:0 1px 3px #000;pointe
 .caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.caps button{min-height:42px;font-size:14px;padding:0 8px}
 .small{font-size:13px!important;margin:0 0 12px!important}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:0 0 8px;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.consent.sub{margin-left:22px;font-size:13px}.consent.sub:has(input:disabled){opacity:.5}
+.fld{display:block;margin:0 0 12px}.fld span{display:block;font-size:14px;font-weight:700;margin:0 0 6px}.fld span i{font-style:normal;font-weight:600;color:var(--muted)}
+.fld input{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px}.fld input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.fld input.bad{border-color:#ff7070}
 .kvkk{font-size:13px;color:var(--muted);margin:0 0 12px}.kvkk summary{cursor:pointer;text-decoration:underline;min-height:32px;display:flex;align-items:center}.kvkk p{margin:6px 0 0!important;font-size:13px!important;white-space:pre-line}
 .capbox{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}.capbox b{color:var(--ink);font-size:15px}
 .btnlike{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:0 8px}
@@ -137,6 +140,13 @@ label.check input{width:20px;height:20px;accent-color:var(--gold)}
   <button type="button" class="textlink" id="capOpen" style="flex:1 1 100%;min-height:36px">Zaman kapsülümü aç</button>
 </nav>
 
+<section class="sheet" id="step0" hidden aria-labelledby="s0h">
+  <h2 id="s0h">Seni tanıyalım</h2>
+  <p id="idNote">Bu bilgiler ağaçta görünmez.</p>
+  <div id="idFields"></div>
+  <div class="row"><button type="button" id="cancel0">Vazgeç</button><button type="button" class="primary" id="next0" disabled>Devam</button></div>
+</section>
+
 <section class="sheet" id="step1" hidden aria-labelledby="s1h">
   <h2 id="s1h">Notun</h2>
   <div class="seg2" id="typeSeg" role="group" aria-label="Not türü"><button type="button" data-ty="dilek" aria-pressed="true">Dilek</button><button type="button" data-ty="hedef" aria-pressed="false" id="hedefBtn">Hedef</button></div>
@@ -148,6 +158,7 @@ label.check input{width:20px;height:20px;accent-color:var(--gold)}
   <p class="small">Seçtiğin gün notunu sana geri gösterelim. Süs kodunla açılır, adın yine kaydedilmez.</p>
   <p class="small" id="privacy"></p>
   <label class="consent" id="consentRow" hidden><input type="checkbox" id="shareOk"><span id="consentText"></span></label>
+  <label class="consent sub" id="nameRow" hidden><input type="checkbox" id="shareName" disabled><span>Paylaşımda adım ve üniversitem/kulübüm de yazılsın.</span></label>
   <details class="kvkk" id="kvkkBox" hidden><summary>Aydınlatma metni</summary><p id="kvkkText"></p></details>
   <div class="row"><button type="button" id="cancel1">Vazgeç</button><button type="button" class="primary" id="next1" disabled>Devam</button></div>
 </section>
@@ -253,7 +264,7 @@ const FNAME=Object.fromEntries(FINISHES);
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelector('h1').textContent=THEME.title;document.querySelector('.sub').textContent=THEME.subtitle;$('doneText').textContent=THEME.doneText;$('privacy').textContent=THEME.privacy||'';$('privacy').hidden=!THEME.privacy;if(THEME.shareConsent){$('consentRow').hidden=false;$('consentText').textContent=THEME.consentText||'Notumun sosyal medyada adım olmadan paylaşılmasına onay veriyorum.';if(THEME.kvkkText){$('kvkkBox').hidden=false;$('kvkkText').textContent=THEME.kvkkText}}$('hedefBtn').textContent=YEAR+' hedefi';
+document.querySelector('h1').textContent=THEME.title;document.querySelector('.sub').textContent=THEME.subtitle;$('doneText').textContent=THEME.doneText;$('privacy').textContent=THEME.privacy||'';$('privacy').hidden=!THEME.privacy;if(THEME.shareConsent){$('consentRow').hidden=false;$('nameRow').hidden=!THEME.identity;$('consentText').textContent=THEME.consentText||'Notumun sosyal medyada adım olmadan paylaşılmasına onay veriyorum.';if(THEME.kvkkText){$('kvkkBox').hidden=false;$('kvkkText').textContent=THEME.kvkkText}}$('hedefBtn').textContent=YEAR+' hedefi';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const mine=new Set(LS.get('kda_mine',[]));
 const myNotes=LS.get('kda_notes',{});   // id -> not (yalnızca bu cihazda)
@@ -525,7 +536,7 @@ function supaStore(){
   const post=async(table,body)=>{const r=await fetch(base+table,{method:'POST',headers:{...h,Prefer:'return=minimal'},body:JSON.stringify(body)});
     if(!r.ok){const t=await r.text();if(t.includes('uygunsuz'))throw new BadWords();const e=new Error(t);e.status=r.status;throw e}};
   return {name:'supabase',
-    add:async(o,text,code,capAt,share)=>{for(let i=0;i<4;i++){try{await post('notes',{...o,note:text,code,capsule_at:capAt,share_ok:!!share,share_consent_at:share?new Date().toISOString():null});return code}catch(e){if(e.status===409&&i<3){code=newCode();continue}throw e}}},
+    add:async(o,text,code,capAt,share,extra={})=>{for(let i=0;i<4;i++){try{await post('notes',{...o,...extra,note:text,code,capsule_at:capAt,share_ok:!!share,share_consent_at:share?new Date().toISOString():null});return code}catch(e){if(e.status===409&&i<3){code=newCode();continue}throw e}}},
     updateNote:async(code,note)=>{const r=await fetch(base+'rpc/update_note',{method:'POST',headers:h,body:JSON.stringify({p_code:code,p_note:note})});if(!r.ok){const t=await r.text();if(t.includes('uygunsuz'))throw new BadWords();throw new Error('rpc')}return await r.json()},
     openCapsule:async code=>{const r=await fetch(base+'rpc/open_capsule',{method:'POST',headers:h,body:JSON.stringify({p_code:code})});if(!r.ok)throw new Error('rpc');const j=await r.json();return Array.isArray(j)?j[0]:j},
     subscribe:(cb,err)=>{const tick=()=>get('ornaments_public?select=id,type,kind,color,finish,x,y,z&order=created_at.asc&limit=5000').then(cb).catch(err);tick();const t=setInterval(tick,12000);return()=>clearInterval(t)},
@@ -569,9 +580,10 @@ $('lightBtn').onclick=async()=>{const b=$('lightBtn');b.disabled=true;
 
 /* ---------- Arayüz ---------- */
 const draft={kind:'ball',color:COLORS[0][0],finish:'gloss',text:'',pos:null,type:'dilek',cap:'none'};
-const sheets=['step1','step2','step3','done','capsule','edit'];
-const TYPE_TEXT={dilek:{hint:'Bir dilek, bir teşekkür, kışa dair bir cümle… Adın kaydedilmez.',ph:'Bu kış herkese sıcak bir çay ve bol kar diliyorum…'},
-  hedef:{hint:`${YEAR}'de yapmak istediğin bir şey: öğrenmek, denemek, başarmak… Adın kaydedilmez.`,ph:`${YEAR}'de ilk maratonumu koşmak istiyorum…`}};
+const sheets=['step0','step1','step2','step3','done','capsule','edit'];
+const IDT=THEME.identity||null;const ANON=IDT?' Notun ağaçta isimsiz görünür.':' Adın kaydedilmez.';
+const TYPE_TEXT={dilek:{hint:'Bir dilek, bir teşekkür, kışa dair bir cümle…'+ANON,ph:'Bu kış herkese sıcak bir çay ve bol kar diliyorum…'},
+  hedef:{hint:`${YEAR}'de yapmak istediğin bir şey: öğrenmek, denemek, başarmak…`+ANON,ph:`${YEAR}'de ilk maratonumu koşmak istiyorum…`}};
 const CAPS=[['none','İstemiyorum'],['3m','3 ay sonra'],['6m','6 ay sonra'],['ys',`${YEAR} sonunda`]];
 function capDate(k){if(k==='none')return null;const d=new Date();if(k==='3m')d.setMonth(d.getMonth()+3);else if(k==='6m')d.setMonth(d.getMonth()+6);else{d.setFullYear(YEAR,11,31)}
   if(d<new Date())d.setFullYear(d.getFullYear()+1);d.setHours(10,0,0,0);return d}
@@ -604,12 +616,23 @@ $('caps').innerHTML=CAPS.map(([k,n],i)=>`<button type="button" data-cap="${k}" a
 $('caps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draft.cap=b.dataset.cap;for(const x of $('caps').children)x.setAttribute('aria-pressed',x===b);
   const d=capDate(draft.cap);$('capName').textContent=d?fmtDay(d):'İstemiyorum'});
 function checkNote(){const v=$('note').value,bad=v.trim()&&isBad(v);draft.text=v;$('left').textContent=240-v.length;
-  $('note').classList.toggle('bad',!!bad);$('noteMsg').textContent=bad?'Bu notta uygun olmayan bir ifade var.':'Anonim';$('noteMsg').className=bad?'err':'';
+  $('note').classList.toggle('bad',!!bad);$('noteMsg').textContent=bad?'Bu notta uygun olmayan bir ifade var.':(IDT?'Ağaçta isimsiz':'Anonim');$('noteMsg').className=bad?'err':'';
   $('next1').disabled=!v.trim()||!!bad}
 $('note').addEventListener('input',checkNote);
 $('note').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!$('next1').disabled)$('next1').click()}});
-$('startBtn').onclick=()=>{if(mine.size>=CONFIG.MAX_PER_DEVICE){showToast('Süs hakkın doldu',`Bir cihazdan en fazla ${CONFIG.MAX_PER_DEVICE} süs asılabiliyor.`);return}show('step1')};
-$('cancel1').onclick=()=>show(null);
+/* ---------- Kimlik bilgileri (yalnızca THEME.identity açıksa) ---------- */
+const ID_COLS={name:'full_name',org:'org',leader:'leader'};let ident=LS.get('kda_ident',{});
+if(IDT){$('idNote').textContent=IDT.note||'Bu bilgiler ağaçta görünmez.';$('s0h').textContent=IDT.title||'Seni tanıyalım';
+  $('idFields').innerHTML=(IDT.fields||[]).filter(f=>ID_COLS[f.id]).map(f=>`<label class="fld"><span>${f.label.replace(/[<>&]/g,'')}${f.required?'':' <i>(isteğe bağlı)</i>'}</span><input id="id_${f.id}" maxlength="${+f.max||80}" ${f.auto?`autocomplete="${f.auto}"`:''} enterkeyhint="next"></label>`).join('');
+  (IDT.fields||[]).forEach(f=>{const el=$('id_'+f.id);if(el)el.value=ident[f.id]||''});
+  document.querySelector('.small:not(#privacy)').textContent='Seçtiğin gün notunu sana geri gösterelim. Süs kodunla açılır.';$('cancel1').textContent='Geri'}
+function checkIdent(){let ok=true;for(const f of IDT.fields||[]){const el=$('id_'+f.id);if(!el)continue;const v=el.value.trim(),bad=v&&isBad(v);el.classList.toggle('bad',!!bad);if(bad||(f.required&&v.length<2))ok=false}$('next0').disabled=!ok;return ok}
+$('idFields').addEventListener('input',()=>IDT&&checkIdent());
+$('next0').onclick=()=>{if(!checkIdent())return;ident={};for(const f of IDT.fields||[]){const el=$('id_'+f.id);if(el)ident[f.id]=el.value.trim()}LS.set('kda_ident',ident);show('step1')};
+$('cancel0').onclick=()=>show(null);
+$('shareOk').addEventListener('change',()=>{$('shareName').disabled=!$('shareOk').checked;if(!$('shareOk').checked)$('shareName').checked=false});
+$('startBtn').onclick=()=>{if(mine.size>=CONFIG.MAX_PER_DEVICE){showToast('Süs hakkın doldu',`Bir cihazdan en fazla ${CONFIG.MAX_PER_DEVICE} süs asılabiliyor.`);return}if(IDT){checkIdent();show('step0')}else show('step1')};
+$('cancel1').onclick=()=>IDT?show('step0'):show(null);
 $('next1').onclick=()=>{checkNote();if(!$('next1').disabled)show('step2')};
 $('back2').onclick=()=>show('step1');
 $('next2').onclick=()=>{show('step3');draft.pos=null;$('hang').disabled=true;$('spotHint').hidden=true};
@@ -629,7 +652,7 @@ $('editSave').onclick=async()=>{const id=editId,text=$('editNote').value.trim();
   try{const r=await store.updateNote(myCodes[id],text);if(r!=='ok')throw new Error(r);myNotes[id]=text;LS.set('kda_notes',myNotes);show(null);showToast('Notun güncellendi',text);const g=meshes.get(id);if(g)g.userData.swing=.5;sfx.ding()}
   catch(e){if(e instanceof BadWords){$('editMsg').textContent='Bu notta uygun olmayan bir ifade var.';$('editMsg').className='err'}else showToast('Güncellenemedi','Bağlantını kontrol edip tekrar dene.');b.disabled=false}
   finally{b.textContent='Kaydet'}};
-$('again').onclick=()=>{$('note').value='';$('shareOk').checked=false;checkNote();$('startBtn').onclick()};
+$('again').onclick=()=>{$('note').value='';$('shareOk').checked=false;$('shareName').checked=false;$('shareName').disabled=true;checkNote();$('startBtn').onclick()};
 /* ---------- Zaman kapsülü ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const icsTime=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
@@ -665,7 +688,7 @@ $('hang').onclick=async()=>{
   const o={id:uid(),type:draft.type,kind:draft.kind,color:draft.color.toLowerCase(),finish:draft.finish,x:+draft.pos.x.toFixed(3),y:+draft.pos.y.toFixed(3),z:+draft.pos.z.toFixed(3)};
   const code=newCode(),text=draft.text.trim(),capAt=capDate(draft.cap);
   pending.add(o.id);mine.add(o.id);
-  try{const share=!!(THEME.shareConsent&&$('shareOk').checked);const finalCode=await store.add(o,text,code,capAt?capAt.toISOString():null,share)||code;
+  try{const share=!!(THEME.shareConsent&&$('shareOk').checked);const extra=IDT?{full_name:ident.name||null,org:ident.org||null,leader:ident.leader||null,share_name:share&&$('shareName').checked}:{};const finalCode=await store.add(o,text,code,capAt?capAt.toISOString():null,share,extra)||code;
     myNotes[o.id]=text;myCodes[o.id]=finalCode;myCaps[o.id]=capAt?capAt.toISOString():null;myTypes[o.id]=o.type;LS.set('kda_mine',[...mine]);LS.set('kda_notes',myNotes);LS.set('kda_codes',myCodes);LS.set('kda_caps',myCaps);LS.set('kda_types',myTypes);
     if(!meshes.has(o.id))syncOrnaments([...currentList(),o]);
     $('findBtn').hidden=$('cardBtn').hidden=false;$('editBtn').hidden=!editable().length;$('startBtn').hidden=mine.size>=CONFIG.MAX_PER_DEVICE;

@@ -48,6 +48,7 @@ button:disabled{opacity:.5;cursor:default}
 .item header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .item header b{font:600 18px Fredoka,sans-serif;color:var(--gold);letter-spacing:.06em}
 .item .dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.5);flex:none}
+.who{margin-top:6px;font-weight:700;font-size:15px;color:var(--ink)}
 .item p{margin:8px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.1);color:var(--ink)}
 .tag.y{background:rgba(255,201,77,.2);color:var(--gold)}.tag.r{background:rgba(255,138,138,.18);color:var(--red)}
@@ -100,7 +101,7 @@ label.inl{display:flex;align-items:center;gap:6px;font-size:14px}
         <button type="button" data-f="share" aria-pressed="false">Paylaşım onaylı</button>
       </div>
       <div class="row" style="margin-bottom:12px">
-        <input type="search" id="q" placeholder="Notlarda ya da kodlarda ara">
+        <input type="search" id="q" placeholder="Not, kod, isim ya da kulüpte ara">
         <button type="button" id="refresh">Yenile</button>
         <button type="button" id="csv">CSV indir</button>
         <button type="button" class="primary" id="mediaCsv">Medya listesi</button>
@@ -163,11 +164,12 @@ function render(){
   $('stats').innerHTML=[[total-hed,'dilek'],[hed,'hedef'],[shr,'paylaşılabilir'],[hid,'gizli']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   const q=$('q').value.trim().toLocaleLowerCase('tr');
   const rows=notes.filter(n=>filter==='all'||(filter==='shown'&&!n.hidden)||(filter==='hidden'&&n.hidden)||(filter==='used'&&n.redeemed_at)||(filter==='dilek'&&n.type!=='hedef')||(filter==='hedef'&&n.type==='hedef')||(filter==='cap'&&n.capsule_at)||(filter==='share'&&n.share_ok))
-    .filter(n=>!q||n.code.toLowerCase().includes(q)||n.note.toLocaleLowerCase('tr').includes(q));
+    .filter(n=>!q||[n.code,n.note,n.full_name,n.org,n.leader].some(v=>(v||'').toLocaleLowerCase('tr').includes(q)));
   $('list').innerHTML=rows.length?rows.map(n=>`<article class="item${n.hidden?' hid':''}" data-id="${esc(n.id)}">
     <header><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(n.color)?n.color:'#888'}"></span><b>${esc(n.code)}</b>
       <span>${esc(FN[n.finish]||'')} ${esc((KN[n.kind]||'').toLocaleLowerCase('tr'))} · ${esc(fmt(n.created_at))}</span>
       <span class="tag">${n.type==='hedef'?'hedef':'dilek'}</span>${n.capsule_at?'<span class="tag">kapsül: '+esc(new Date(n.capsule_at).toLocaleDateString('tr-TR'))+'</span>':''}${n.share_ok?'<span class="tag y">paylaşılabilir</span>':''}${n.updated_at?'<span class="tag">güncellendi</span>':''}${n.hidden?'<span class="tag r">gizli</span>':''}${n.redeemed_at?'<span class="tag y">kod kullanıldı</span>':''}</header>
+    ${n.full_name||n.org||n.leader?`<div class="who">${esc(n.full_name||'')}${n.org?' · '+esc(n.org):''}${n.leader?' · Elçi/lider: '+esc(n.leader):''}${n.share_name?' <span class="tag y">adıyla paylaşılabilir</span>':''}</div>`:''}
     <p>${esc(n.note)}</p>
     <div class="row"><button type="button" data-a="hide">${n.hidden?'Ağaçta göster':'Gizle'}</button>
       <button type="button" data-a="redeem">${n.redeemed_at?'Kod kullanımını geri al':'Kod kullanıldı'}</button>
@@ -195,15 +197,15 @@ $('codeForm').onsubmit=async e=>{e.preventDefault();const code=$('codeIn').value
   $('markUsed').onclick=async()=>{try{const [u]=await api('notes?id=eq.'+encodeURIComponent(n.id),{method:'PATCH',body:JSON.stringify({redeemed_at:new Date().toISOString()})});Object.assign(n,u);
     r.className='result used';r.innerHTML=`<b>${esc(code)} kullanıldı olarak işaretlendi</b>`;$('codeIn').value='';render()}catch{alertBox('İşaretlenemedi.')}}};
 
-$('csv').onclick=()=>{const head=['kod','tür','not','süs','yüzey','renk','kapsül','paylaşım_onayı','onay_zamanı','gizli','kod_kullanıldı','tarih'];
+$('csv').onclick=()=>{const head=['kod','ad_soyad','üniversite_kulüp','elçi_bölge_lideri','tür','not','süs','yüzey','renk','kapsül','paylaşım_onayı','onay_zamanı','adıyla_paylaşım','gizli','kod_kullanıldı','tarih'];
   const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const lines=[head.join(';'),...notes.map(n=>[n.code,n.type==='hedef'?'hedef':'dilek',n.note,KN[n.kind],FN[n.finish],n.color,n.capsule_at?fmt(n.capsule_at):'',n.share_ok?'evet':'hayır',n.share_consent_at?fmt(n.share_consent_at):'',n.hidden?'evet':'hayır',n.redeemed_at?fmt(n.redeemed_at):'',fmt(n.created_at)].map(cell).join(';'))];
+  const lines=[head.join(';'),...notes.map(n=>[n.code,n.full_name||'',n.org||'',n.leader||'',n.type==='hedef'?'hedef':'dilek',n.note,KN[n.kind],FN[n.finish],n.color,n.capsule_at?fmt(n.capsule_at):'',n.share_ok?'evet':'hayır',n.share_consent_at?fmt(n.share_consent_at):'',n.share_name?'evet':'hayır',n.hidden?'evet':'hayır',n.redeemed_at?fmt(n.redeemed_at):'',fmt(n.created_at)].map(cell).join(';'))];
   download(lines,'dilek-agaci-notlar.csv')};
 function download(lines,name){const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 $('mediaCsv').onclick=()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const rows=notes.filter(n=>n.share_ok&&!n.hidden).sort((x,y)=>x.created_at.localeCompare(y.created_at));
   if(!rows.length){alertBox('Paylaşım onayı veren not henüz yok.');return}
-  const lines=[['sıra','tür','not','tarih','kod'].join(';'),...rows.map((n,i)=>[i+1,n.type==='hedef'?'Hedef':'Dilek',n.note,fmt(n.created_at),n.code].map(cell).join(';'))];
+  const lines=[['sıra','tür','not','ad_soyad (izin verdiyse)','üniversite_kulüp (izin verdiyse)','tarih','kod'].join(';'),...rows.map((n,i)=>[i+1,n.type==='hedef'?'Hedef':'Dilek',n.note,n.share_name?(n.full_name||''):'Anonim',n.share_name?(n.org||''):'',fmt(n.created_at),n.code].map(cell).join(';'))];
   download(lines,'medya-listesi-paylasim-onayli.csv')};
 
 function renderWords(){$('words').innerHTML=words.length?words.map(w=>`<span class="chip">${esc(w.word)}${w.whole?'':' <i>başlangıç</i>'}<button type="button" aria-label="${esc(w.word)} kelimesini kaldır" data-w="${esc(w.word)}">×</button></span>`).join(''):'<span class="muted">Liste boş.</span>'}

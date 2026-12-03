@@ -31,6 +31,10 @@ create table public.notes (
   share_ok boolean not null default false,    -- sosyal medyada (isimsiz) paylaşım onayı
   share_consent_at timestamptz,                -- onayın verildiği an
   updated_at timestamptz,                      -- not sonradan güncellendiyse
+  full_name text check (char_length(full_name) <= 80),   -- kimlik bilgileri (yalnızca yöneticiler görür)
+  org text check (char_length(org) <= 100),
+  leader text check (char_length(leader) <= 80),
+  share_name boolean not null default false,              -- medya paylaşımında ad yazılabilir mi
   kind text not null check (kind in ('ball','star','heart','flake','bell','cane','gift','icicle')),
   color text not null check (color ~ '^#[0-9a-fA-F]{6}$'),
   finish text not null default 'gloss' check (finish in ('gloss','matte','glitter')),
