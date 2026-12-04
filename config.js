@@ -1,7 +1,7 @@
 // Kış Dilek Ağacı · HSD Türkiye — ayarlar (index.html ve admin.html ikisi de bunu okur)
 window.KDA_CONFIG = {
   // Supabase > Project Settings > API  (okul ağacından AYRI bir proje kullanın)
-  SUPABASE_URL: 'https://kdmtmbmxvxrjoeudodgr.supabase.co/rest/v1/',
+  SUPABASE_URL: 'https://kdmtmbmxvxrjoeudodgr.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_R6WHGHtAMPyJsLBqKfk0Lg_GhPSq-Bc',
 
   MAX_PER_DEVICE: 1,          // kişi başı 1 süs; not sonradan güncellenebilir
