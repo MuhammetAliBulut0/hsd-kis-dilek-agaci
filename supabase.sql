@@ -15,6 +15,7 @@ drop table if exists public.admins cascade;
 -- ---------- Yöneticiler ----------
 -- Authentication > Users bölümünden kullanıcıyı oluşturun, e-postasını buraya ekleyin.
 create table public.admins (email text primary key);
+alter table public.admins enable row level security;   -- dışarıdan okunamaz/yazılamaz; is_admin() içeriden okur
 -- insert into public.admins (email) values ('malibulut@stu.aydin.edu.tr');
 
 create or replace function public.is_admin() returns boolean
@@ -70,7 +71,7 @@ insert into public.banned_words (word, whole) values
  ('am',true),('amk',true),('amq',true),('aq',true),('mk',true),('mq',true),('oç',true),('oc',true),('piç',true),('pic',true),
  ('göt',true),('got',true),('götü',true),('götün',true),('sik',true),('sikim',true),('sikik',true),('sikem',true),
  ('yarak',true),('yarrak',true),('ibne',true),('kahpe',true),('pezevenk',true),('gavat',true),('yavşak',true),('yavsak',true),
- ('şerefsiz',true),('serefsiz',true),('orospu',true),('orosbu',true),('amcık',true),('amcik',true),('puşt',true),('pust',true),
+ ('şerefsiz',true),('serefsiz',true),('amcık',true),('amcik',true),('puşt',true),('pust',true),
  ('kaltak',true),('sürtük',true),('surtuk',true),('dalyarak',true),('taşak',true),('tasak',true),('daşşak',true),('dassak',true),
  ('orospu',false),('orosbu',false),('sikt',false),('siker',false),('sikiş',false),('sikis',false),('sikey',false),('yarra',false),
  ('amcı',false),('amci',false),('götver',false),('gotver',false),('pezeveng',false),('ibnel',false),('kahpel',false),('yavşa',false),
