@@ -78,7 +78,6 @@ label.custom b{font:700 18px Nunito;color:#fff;text-shadow:0 1px 3px #000;pointe
 .capin{flex:1;font:600 24px Fredoka,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;min-height:52px;padding:0 10px}
 .mycodes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.mycodes button{min-height:36px;padding:0 12px;font-size:14px;letter-spacing:.08em}
 .capres{margin-top:12px;border-radius:14px;padding:14px;background:rgba(255,201,77,.08);border:1px solid rgba(255,201,77,.35);font-size:15px}.capres b{display:block;font:600 18px Fredoka,sans-serif;margin-bottom:4px}.capres q{display:block;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--ink)}
-.snd{display:inline-flex;align-items:center;gap:6px}.snd[aria-pressed=false] #sndWave,.snd[aria-pressed=true] #sndOff{display:none}.snd[aria-pressed=true]{background:var(--gold);color:#1d1400;border-color:transparent}.snd.pulse{animation:pulse 1.8s infinite}
 .mycodes button[aria-pressed=true]{background:rgba(255,201,77,.16);border-color:var(--gold)}
 .plane{position:fixed;left:50%;top:58%;z-index:12;pointer-events:none;animation:fly 1.6s cubic-bezier(.45,0,.25,1) forwards;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(.5) rotate(10deg);opacity:0}12%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}45%{transform:translate(-140%,-120%) scale(1.05) rotate(-28deg)}100%{transform:translate(260%,-560%) scale(.45) rotate(-38deg);opacity:0}}
@@ -124,7 +123,6 @@ label.check input{width:20px;height:20px;accent-color:var(--gold)}
       <small id="lightInfo">Işıklar 10 Aralık 17:00'de</small>
     </div>
     <button type="button" class="bgbtn" id="bgBtn" aria-label="Arka planı değiştir">Gece</button>
-    <button type="button" class="bgbtn snd" id="soundBtn" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndOff" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="soundLbl">Ses kapalı</span></button>
   </div>
 </header>
 
@@ -717,8 +715,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
     draft.pos=p;if(!ghost){ghost=makeOrn(draft.kind,draft.color,draft.finish);scene.add(ghost)}
     ghost.position.copy(p);face(ghost);ghost.userData.swing=.35;$('hang').disabled=false;$('spotHint').hidden=false;$('spotText').textContent='Burası güzel görünüyor.';return}
   const oh=pick(e,ornGroup.children,true);
-  if(train){const tp=pick(e,train.meshes,true);if(tp){sfx.whistle();train.boost=2.5;showToast('Çuf çuf!','HSD ekspresi ağacın etrafında turluyor.');return}}
-  if(oh){let g=oh.object;while(g&&!g.userData.id)g=g.parent;if(g){const id=g.userData.id,u=g.userData;u.swing=.4;if(SND.on)bell(NOTE('E6'),SND.ctx.currentTime,1,.08);
+  if(train){const tp=pick(e,train.meshes,true);if(tp){train.boost=2.5;showToast('Çuf çuf!','HSD ekspresi ağacın etrafında turluyor.');return}}
+  if(oh){let g=oh.object;while(g&&!g.userData.id)g=g.parent;if(g){const id=g.userData.id,u=g.userData;u.swing=.4;
     if(mine.has(id))showToast('Senin süsün',myNotes[id]||'(Not bu cihazda kayıtlı değil)');
     else showToast(`${CNAME[u.color]||'Renkli'} ${KNAME[u.kind].toLocaleLowerCase('tr')} · ${u.type==='hedef'?'bir hedef':'bir dilek'}`,'Bu süsün notu gizli.');return}}
   const th=pick(e,shells,false);if(th){snowFall(th.point);for(const g of meshes.values())if(g.position.distanceTo(th.point)<1)g.userData.swing=Math.max(g.userData.swing,.3)}});
@@ -732,25 +730,8 @@ function focusMine(){const ids=[...mine].filter(x=>meshes.has(x));if(!ids.length
   flyT={from:camera.position.clone(),fromT:controls.target.clone(),to,toT,t0:performance.now(),dur:reduce?1:1000};
   controls.autoRotate=false;g.userData.swing=.45;if(myNotes[id])showToast('Senin süsün',myNotes[id])}
 
-/* ---------- Sesler (WebAudio, dosya gerektirmez) ---------- */
-const SND={on:false,ctx:null,master:null,noise:null};
-function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C({latencyHint:'playback'});SND.master=SND.ctx.createGain();SND.master.gain.value=.5;
-  const comp=SND.ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.25;SND.master.connect(comp);comp.connect(SND.ctx.destination);
-  const b=SND.ctx.createBuffer(1,SND.ctx.sampleRate,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=b}return SND.ctx}
-function bell(freq,t,dur=1.4,vol=.16){const c=SND.ctx;t=Math.max(t,c.currentTime+.01);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(SND.master);
-  let left=3;[[1,1],[2.01,.28],[3.98,.08]].forEach(([m,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=freq*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.1);o.onended=()=>{o.disconnect();og.disconnect();if(--left===0)g.disconnect()}})}
-function noiseHit(t,dur,f0,f1,vol,q=1){const c=SND.ctx;t=Math.max(t,c.currentTime+.01);const src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();src.buffer=SND.noise;bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.05,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(bp);bp.connect(g);g.connect(SND.master);src.start(t,Math.random()*.5);src.stop(t+dur+.1);src.onended=()=>{src.disconnect();bp.disconnect();g.disconnect()}}
-const NOTE=n=>440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(+n.slice(-1)+1)*12-69)/12);
-document.addEventListener('visibilitychange',()=>{if(!SND.on||!SND.ctx)return;if(document.hidden)SND.ctx.suspend();else SND.ctx.resume()});
-const sfx={ding:()=>{if(!SND.on)return;const t=SND.ctx.currentTime;bell(NOTE('C6'),t,1.6,.14);bell(NOTE('G6'),t+.09,1.4,.09)},
-  whoosh:()=>{if(!SND.on)return;noiseHit(SND.ctx.currentTime,1.1,350,2600,.16,.8)},
-  chug:()=>{if(!SND.on)return;noiseHit(SND.ctx.currentTime,.16,1100,500,.022,.9)},
-  whistle:()=>{if(!SND.on)return;const c=SND.ctx,t=c.currentTime+.01,g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.08);g.gain.setValueAtTime(.035,t+.55);g.gain.exponentialRampToValueAtTime(.0001,t+.9);g.connect(SND.master);
-    [740,932,1108].forEach(f=>{const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=f;l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o.frequency);o.connect(g);o.start(t);l.start(t);o.stop(t+.95);l.stop(t+.95)})}};
-function setSound(on){SND.on=on;$('soundBtn').setAttribute('aria-pressed',on);$('soundLbl').textContent=on?'Ses açık':'Ses kapalı';$('soundBtn').classList.remove('pulse');
-  if(on){if(!actx())return;SND.ctx.resume()}}
-if(THEME.toys){$('soundBtn').hidden=false;$('soundBtn').onclick=()=>setSound(!SND.on)}
+/* ---------- Ses yok: efekt çağrıları sessiz ---------- */
+const sfx={ding(){},whoosh(){},chug(){},whistle(){}};
 function paperPlane(){if(reduce)return;const img=$('cardImg');img.classList.add('fold');const p=document.createElement('div');p.className='plane';
   p.innerHTML='<svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M3 30 L61 5 L41 59 L30 38 Z" fill="#f6eedc"/><path d="M30 38 L61 5 L21 34 Z" fill="#d8cbb0"/><path d="M30 38 L33 51 L41 59 Z" fill="#bfb093"/></svg>';
   document.body.append(p);sfx.whoosh();setTimeout(()=>{p.remove();img.classList.remove('fold')},1650)}
@@ -828,7 +809,7 @@ renderer.setAnimationLoop(()=>{
   if(anyB)burstGeo.attributes.position.needsUpdate=true;
   if(train){train.boost=Math.max(0,train.boost-dt);const sp=(.32+train.boost*.25)*(reduce?.5:1);train.theta+=dt*sp;
     train.cars.forEach((c,i)=>{const th=train.theta-i*(.66/trackR);c.position.set(Math.cos(th)*trackR,0,Math.sin(th)*trackR);c.rotation.y=-(th+Math.PI/2);c.userData.wheels.forEach(w=>w.rotation.z-=dt*sp*trackR/.075)});
-    chugT+=dt;if(chugT>.42/(1+train.boost*.6)){chugT=0;sfx.chug()}whistleT+=dt;if(whistleT>16){whistleT=0;sfx.whistle()}}
+    }
   if(spinTop){spinTop.rotation.y+=dt*16;spinTop.children[0].rotation.x=Math.sin(t*2.3)*.1;spinTop.children[0].rotation.z=Math.cos(t*2.3)*.1}
   // ışıklar
   litFrac+=(targetLit()-litFrac)*Math.min(1,dt*.8);
