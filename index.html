@@ -732,8 +732,8 @@ function focusMine(){const ids=[...mine].filter(x=>meshes.has(x));if(!ids.length
   flyT={from:camera.position.clone(),fromT:controls.target.clone(),to,toT,t0:performance.now(),dur:reduce?1:1000};
   controls.autoRotate=false;g.userData.swing=.45;if(myNotes[id])showToast('Senin süsün',myNotes[id])}
 
-/* ---------- Sesler ve müzik (WebAudio, dosya gerektirmez) ---------- */
-const SND={on:false,ctx:null,master:null,noise:null,timer:null,next:0,idx:0};
+/* ---------- Sesler (WebAudio, dosya gerektirmez) ---------- */
+const SND={on:false,ctx:null,master:null,noise:null};
 function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C({latencyHint:'playback'});SND.master=SND.ctx.createGain();SND.master.gain.value=.5;
   const comp=SND.ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.25;SND.master.connect(comp);comp.connect(SND.ctx.destination);
   const b=SND.ctx.createBuffer(1,SND.ctx.sampleRate,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=b}return SND.ctx}
@@ -742,23 +742,15 @@ function bell(freq,t,dur=1.4,vol=.16){const c=SND.ctx;t=Math.max(t,c.currentTime
 function noiseHit(t,dur,f0,f1,vol,q=1){const c=SND.ctx;t=Math.max(t,c.currentTime+.01);const src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();src.buffer=SND.noise;bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.05,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(bp);bp.connect(g);g.connect(SND.master);src.start(t,Math.random()*.5);src.stop(t+dur+.1);src.onended=()=>{src.disconnect();bp.disconnect();g.disconnect()}}
 const NOTE=n=>440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(+n.slice(-1)+1)*12-69)/12);
-const JINGLE=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
-  ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4],['R',4]];
-const BEAT=.34;let beatPos=0;
-function musicTick(){const c=SND.ctx;while(SND.next<c.currentTime+.4){const [n,d]=JINGLE[SND.idx];if(n!=='R')bell(NOTE(n),SND.next,1.2,.1);
-    for(let b=Math.ceil(beatPos-1e-6);b<beatPos+d-1e-6;b++)if(b%2===0)bell(b%4===0?NOTE('C4'):NOTE('G3'),SND.next+(b-beatPos)*BEAT,1,.035);
-    beatPos+=d;SND.next+=d*BEAT;SND.idx=(SND.idx+1)%JINGLE.length;if(SND.idx===0)beatPos=0}}
-function startMusic(){if(!THEME.music||SND.timer)return;SND.next=SND.ctx.currentTime+.1;SND.idx=0;beatPos=0;SND.timer=setInterval(musicTick,100);musicTick()}
-function stopMusic(){clearInterval(SND.timer);SND.timer=null}
-document.addEventListener('visibilitychange',()=>{if(!SND.on||!SND.ctx)return;if(document.hidden){stopMusic();SND.ctx.suspend()}else{SND.ctx.resume().then(startMusic)}});
+document.addEventListener('visibilitychange',()=>{if(!SND.on||!SND.ctx)return;if(document.hidden)SND.ctx.suspend();else SND.ctx.resume()});
 const sfx={ding:()=>{if(!SND.on)return;const t=SND.ctx.currentTime;bell(NOTE('C6'),t,1.6,.14);bell(NOTE('G6'),t+.09,1.4,.09)},
   whoosh:()=>{if(!SND.on)return;noiseHit(SND.ctx.currentTime,1.1,350,2600,.16,.8)},
   chug:()=>{if(!SND.on)return;noiseHit(SND.ctx.currentTime,.16,1100,500,.022,.9)},
   whistle:()=>{if(!SND.on)return;const c=SND.ctx,t=c.currentTime+.01,g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.08);g.gain.setValueAtTime(.035,t+.55);g.gain.exponentialRampToValueAtTime(.0001,t+.9);g.connect(SND.master);
     [740,932,1108].forEach(f=>{const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=f;l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o.frequency);o.connect(g);o.start(t);l.start(t);o.stop(t+.95);l.stop(t+.95)})}};
 function setSound(on){SND.on=on;$('soundBtn').setAttribute('aria-pressed',on);$('soundLbl').textContent=on?'Ses açık':'Ses kapalı';$('soundBtn').classList.remove('pulse');
-  if(on){if(!actx())return;SND.ctx.resume();startMusic()}else stopMusic()}
-if(THEME.music||THEME.toys){$('soundBtn').hidden=false;$('soundBtn').onclick=()=>setSound(!SND.on);if(THEME.music&&now()>=LIGHT_AT)$('soundBtn').classList.add('pulse')}
+  if(on){if(!actx())return;SND.ctx.resume()}}
+if(THEME.toys){$('soundBtn').hidden=false;$('soundBtn').onclick=()=>setSound(!SND.on)}
 function paperPlane(){if(reduce)return;const img=$('cardImg');img.classList.add('fold');const p=document.createElement('div');p.className='plane';
   p.innerHTML='<svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M3 30 L61 5 L41 59 L30 38 Z" fill="#f6eedc"/><path d="M30 38 L61 5 L21 34 Z" fill="#d8cbb0"/><path d="M30 38 L33 51 L41 59 Z" fill="#bfb093"/></svg>';
   document.body.append(p);sfx.whoosh();setTimeout(()=>{p.remove();img.classList.remove('fold')},1650)}

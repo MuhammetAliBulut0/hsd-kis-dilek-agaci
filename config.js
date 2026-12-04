@@ -39,7 +39,6 @@ window.KDA_CONFIG = {
         { id: 'leader', label: 'Bağlı olduğun kampüs elçisi ya da bölge lideri', required: false, max: 80 }
       ]
     },
-    music: true,                              // ses tuşu + müzik kutusu Jingle Bells
     toys: true,                               // ağacın etrafında dönen tren ve topaç
     shareConsent: true,                       // not ekranında paylaşım onayı kutusu
     consentText: 'Notumun HSD Türkiye sosyal medya gönderilerinde paylaşılmasına onay veriyorum. (İsteğe bağlı)',
